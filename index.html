@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Garden</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+        #canvas-container { position: relative; width: 100vw; height: 100vh; }
+        canvas { display: block; }
+
+        /* Main Controls */
+        #controls {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            width: 200px;
+            backdrop-filter: blur(10px);
+            max-height: 45vh;
+            overflow-y: auto;
+        }
+        h1 { font-size: 13px; margin-bottom: 10px; color: #00ff88; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; }
+        .control-group { margin-bottom: 8px; }
+        label { display: block; font-size: 9px; color: #888; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 1px; }
+        input[type="number"] {
+            width: 100%; padding: 6px 8px; background: #1a1a2e; border: 1px solid #333;
+            border-radius: 5px; color: #fff; font-size: 12px; outline: none;
+        }
+        input[type="number"]:focus { border-color: #00ff88; }
+        button {
+            width: 100%; padding: 8px; margin-top: 5px; background: #00ff88; color: #0a0a0f;
+            border: none; border-radius: 5px; font-weight: bold; font-size: 11px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.15s;
+        }
+        button:hover { background: #00cc6a; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+        button.secondary {
+            background: #2a2a3a; color: #ccc; font-size: 10px; padding: 6px;
+        }
+        button.secondary:hover { background: #3a3a4a; }
+        button.gene-btn {
+            background: #ff00ff; color: #fff; font-size: 10px;
+        }
+        button.gene-btn:hover { background: #cc00cc; }
+        button.breed-btn {
+            background: #ff8800; color: #fff; font-size: 10px;
+        }
+        button.breed-btn:hover { background: #cc6600; }
+
+        .legend {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+            font-size: 9px; justify-content: center;
+        }
+        .legend-item { display: flex; align-items: center; gap: 3px; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; }
+        .dot.insert { background: #00ff88; }
+        .dot.compare { background: #ffd700; }
+        .dot.traverse { background: #00bfff; }
+        .dot.rotate { background: #ff6b6b; }
+        .dot.recolor { background: #ff44ff; }
+
+        /* Gene Lab Panel */
+        #geneLab {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px;
+            width: 220px;
+            backdrop-filter: blur(10px);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        #geneLab h2 {
+            font-size: 12px; color: #ff00ff; text-transform: uppercase;
+            letter-spacing: 1.5px; text-align: center; margin-bottom: 10px;
+        }
+        .genome-card {
+            background: rgba(30, 30, 50, 0.8);
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 6px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .genome-card:hover {
+            border-color: #ff00ff;
+            background: rgba(50, 30, 60, 0.8);
+        }
+        .genome-card.selected {
+            border-color: #ff00ff;
+            background: rgba(60, 30, 70, 0.9);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.3);
+        }
+        .genome-name { font-weight: bold; color: #fff; margin-bottom: 2px; }
+        .genome-stats { color: #888; font-size: 9px; }
+        .genome-fitness { color: #00ff88; font-size: 9px; margin-top: 2px; }
+
+        .offspring-preview {
+            background: rgba(255, 136, 0, 0.1);
+            border: 1px solid #ff8800;
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 8px;
+            font-size: 10px;
+        }
+        .offspring-preview h3 {
+            color: #ff8800; font-size: 10px; margin-bottom: 4px;
+        }
+
+        /* Info Panel */
+        #info {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 11px;
+            width: 200px;
+        }
+        .event-counter { display: flex; justify-content: space-between; margin: 2px 0; }
+        .event-counter span:first-child { color: #888; }
+        .event-counter span:last-child { color: #00ff88; font-weight: bold; }
+
+        /* Tree Type */
+        #treeType {
+            position: absolute;
+            top: 15px;
+            left: 230px;
+            background: rgba(15, 15, 25, 0.95);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            color: #00ff88;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container">
+        <canvas id="garden"></canvas>
+
+        <div id="treeType">AVL Tree</div>
+        
+        <div id="controls">
+            <h1>🌱 Algorithm Garden</h1>
+            
+            <div class="control-group">
+                <label>Insert Value</label>
+                <input type="number" id="valueInput" placeholder="1-100" min="1" max="100">
+                <button id="insertBtn">Plant Node</button>
+            </div>
+
+            <div class="control-group">
+                <button id="randomBtn" class="secondary">🎲 Random</button>
+                <button id="clearBtn" class="secondary">🗑️ Clear</button>
+                <button id="muteBtn" class="secondary">🔊 Sound</button>
+                <button id="treeToggle" class="secondary">AVL Mode</button>
+                <button id="saveGenomeBtn" class="gene-btn">🧬 Save Genome</button>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><div class="dot insert"></div> Ins</div>
+                <div class="legend-item"><div class="dot compare"></div> Cmp</div>
+                <div class="legend-item"><div class="dot traverse"></div> Trav</div>
+                <div class="legend-item"><div class="dot rotate"></div> Rot</div>
+                <div class="legend-item"><div class="dot recolor"></div> Rec</div>
+            </div>
+        </div>
+
+        <div id="geneLab">
+            <h2>🧬 Gene Lab</h2>
+            <div id="genomeList"></div>
+            <button id="breedBtn" class="breed-btn" style="display:none;">🔥 Crossbreed</button>
+            <div id="offspringPreview"></div>
+        </div>
+
+        <div id="info">
+            <div class="event-counter"><span>Nodes:</span><span id="nodeCount">0</span></div>
+            <div class="event-counter"><span>Height:</span><span id="treeHeight">0</span></div>
+            <div class="event-counter"><span>Last:</span><span id="lastEvent">-</span></div>
+        </div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+</body>
+</html>

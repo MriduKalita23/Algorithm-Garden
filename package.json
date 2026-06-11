@@ -1,0 +1,9 @@
+{
+  "name": "algorithm-garden",
+  "version": "1.0.0",
+  "description": "Growing data structures",
+  "type": "module",
+  "scripts": {
+    "test": "node src/test.js"
+  }
+}
